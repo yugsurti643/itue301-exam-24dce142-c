@@ -71,8 +71,16 @@ export default function MyParcelsPage() {
           <motion.article className="stat-card" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}><span className="stat-icon orange"><Truck size={20} /></span><div><small>In transit</small><strong>{transit}</strong></div></motion.article>
           <motion.article className="stat-card" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}><span className="stat-icon purple"><Clock3 size={20} /></span><div><small>Active</small><strong>{active}</strong></div></motion.article>
         </section>
-        <div className="filter-bar" role="group" aria-label="Filter parcels">
-          {filters.map((item) => <button type="button" key={item} className={filter === item ? 'active' : ''} onClick={() => setFilter(item)}>{item}</button>)}
+        <div className="filter-bar">
+          <label htmlFor="status-filter">Status</label>
+          <select
+            id="status-filter"
+            value={filter}
+            onChange={(event) => setFilter(event.target.value)}
+            aria-label="Filter parcels by status"
+          >
+            {filters.map((item) => <option key={item} value={item}>{item}</option>)}
+          </select>
         </div>
         {loading ? <SkeletonLoader /> : error ? (
           <div className="empty-state error-state" role="alert"><RotateCcw size={28} /><h2>Unable to load your parcels. Please try again.</h2><button className="button secondary" type="button" onClick={() => window.location.reload()}>Retry</button></div>

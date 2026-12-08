@@ -14,7 +14,7 @@ exports.createParcel = async (req, res, next) => {
     const { originHubId, destinationCity, weightKg, serviceType } = req.body;
     if (!originHubId) return res.status(400).json({ success: false, message: 'Origin hub is required.' });
     const hub = await Hub.findById(originHubId);
-    if (!hub) return res.status(404).json({ success: false, message: 'Origin hub not found.' });
+    if (!hub) return res.status(400).json({ success: false, message: 'Origin hub not found.' });
     if (!hub.isOperational) return res.status(400).json({ success: false, message: 'Selected hub is not operational.' });
 
     const baseCharge = 50 + (20 * weightKg);

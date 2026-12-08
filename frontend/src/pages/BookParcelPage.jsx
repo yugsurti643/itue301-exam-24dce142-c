@@ -107,7 +107,7 @@ export default function BookParcelPage() {
           </motion.form>
           <aside className="estimate-card">
             <span className="eyebrow">Live estimate</span>
-            <div className="estimate-price">₹{estimate || '0'}<small>estimated</small></div>
+            <div className="estimate-price">Estimated charge: ₹{estimate || '0'}<small>estimated</small></div>
             <div className="estimate-details">
               <div><span>Service</span><strong>{serviceType}</strong></div>
               <div><span>Weight</span><strong>{weightKg || '—'} kg</strong></div>

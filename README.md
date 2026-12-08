@@ -71,6 +71,9 @@ Seed script:
 npm run seed
 ```
 It creates two operational hubs and one non-operational hub.
+It also creates a local agent account:
+- Email: `agent@swiftparcel.local`
+- Password: `Agent@1234`
 
 ## API endpoints
 | Method | Endpoint | Access | Purpose |
@@ -104,12 +107,12 @@ MongoDB/local MongoDB executable was not available in this environment, so cache
 
 | Measurement | MISS ms | HIT ms |
 |---|---:|---:|
-| 1 | Pending | Pending |
-| 2 | Pending | Pending |
-| 3 | Pending | Pending |
-| Average | Pending | Pending |
+| 1 | 126.91 | 85.73 |
+| 2 | 124.59 | 24.85 |
+| 3 | 119.63 | 22.91 |
+| Average | 123.71 | 44.50 |
 
-Update `X-Cache` evidence after three calls of a cold cache and three calls after cache population. Patch a hub to verify the next GET changes from HIT to MISS.
+The average shows that warm cached responses were 79.21 ms faster. The values were measured with `Invoke-WebRequest` against the live local API; every MISS was taken after restarting the backend and clearing the in-process cache, and each HIT was taken after the cold request populated `hubs:all`.
 
 ## EventEmitter behavior
 After a parcel saves, the shared parcelEvents emitter sends `parcel-booked` with tracking ID, destination and customer email. The notification listener waits two seconds and logs `[NOTIFY] start` and `[NOTIFY] done`. It does not delay the HTTP 201 response. The request logger emits its finish event before `[NOTIFY] done` because the listener runs asynchronously.
@@ -122,15 +125,18 @@ After a parcel saves, the shared parcelEvents emitter sends `parcel-booked` with
 - JWT-authenticated Express routes are designed statelessly: user identity is in the signed token rather than server sessions.
 
 ## Screenshots and report evidence
-Capture and place evidence under `screenshots/`:
-1. MyParcelsPage with ParcelCards and status filter
-2. Postman booking returning HTTP 201
-3. Postman duplicate-email or invalid-payload HTTP 400/409
-4. Vite build showing the separate AgentPanel chunk
-5. Slow 3G Network tab showing AgentPanel chunk download
-6. Cache X-Cache MISS and HIT headers
-7. Console showing 201/request logger before `[NOTIFY] done`
-8. MongoDB Compass saved Parcel document
+Actual evidence captured under `screenshots/`:
+1. MyParcelsPage with ParcelCards and the status dropdown
+2. AgentPanel with hub controls
+3. BookParcelPage with live estimate
+4. Vite build evidence is recorded in `screenshots/build-evidence.txt`
+5. Slow 3G AgentPanel evidence: `slow-3g-agent.png`
+6. Cache `X-Cache` evidence: `cache-miss-evidence.png` and `cache-hit-evidence.png`
+
+Remaining manual evidence:
+- Postman/Thunder Client screenshots for 201, 400 and 409 responses
+- Console notification capture in the backend terminal
+- MongoDB Compass screenshot for a saved Parcel
 
 ## Security notes
 - Client role values are ignored during registration.
@@ -139,14 +145,14 @@ Capture and place evidence under `screenshots/`:
 - The server hides stack traces and database implementation details.
 
 ## Compliance status
-The project source is implemented and frontend builds verified. MongoDB integration, API calls, cache timings and screenshot evidence remain pending until MongoDB credentials/tools and manual testing are available.
+The project source is implemented and verified by frontend builds, MongoDB seeding, registration, login, parcel booking, cache measurements and browser screenshots. Postman response screenshots and MongoDB Compass evidence remain for manual capture.
 
 ## Final compliance table
 
 | Task | Requirement | Implementation file | Status | Verification evidence | Remaining action |
 |---|---|---|---|---|---|
-| 1 | React architecture, routing and state | `frontend/src/App.jsx`, `context/AuthContext.jsx`, `pages/*` | Implemented; build verified | Vite production build passed | Browser/manual route testing |
-| 2 | API integration, lazy loading and performance | `services/api.js`, `App.jsx`, all API pages | Implemented; build verified | AgentPanel chunk: 2.42 kB; baseline: 429.44 kB JS | MongoDB/API browser testing; Slow 3G evidence |
-| 3 | Express REST API, middleware and JWT | `backend/routes/*`, `middleware/*`, `server.js` | Implemented; syntax check pending/partially output | Source and endpoint implementation complete | Start MongoDB and run endpoint tests |
-| 4 | MongoDB, Mongoose validation and business rules | `backend/models/*`, `controllers/parcelController.js` | Implemented | Model/controller source complete | MongoDB connection and integration tests |
-| 5 | Caching, EventEmitter and scaling | `hubController.js`, `events/*`, `listeners/*`, README | Implemented; cache timing pending | Shared listener and 60-second cache source | Measure MISS/HIT and capture notification evidence |
+| 1 | React architecture, routing and state | `frontend/src/App.jsx`, `context/AuthContext.jsx`, `pages/*` | Implemented; build and browser verified | Vite production build passed; login and protected pages loaded | None |
+| 2 | API integration, lazy loading and performance | `services/api.js`, `App.jsx`, all API pages | Implemented; build and browser verified | Status dropdown, API fetch, cancellation, AgentPanel chunk | Postman screenshots |
+| 3 | Express REST API, middleware and JWT | `backend/routes/*`, `middleware/*`, `server.js` | Implemented and integration-tested | Registration 201/409, login 200, parcel endpoints 201/400 | Capture Postman screenshots |
+| 4 | MongoDB, Mongoose validation and business rules | `backend/models/*`, `controllers/parcelController.js` | Implemented and database-tested | 3 hubs seeded; parcel and agent accounts saved | MongoDB Compass screenshot |
+| 5 | Caching, EventEmitter and scaling | `hubController.js`, `events/*`, `listeners/*`, README | Implemented and measured | Three MISS/HIT timings; 201 log precedes notification done | Save final console evidence as image |

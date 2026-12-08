@@ -7,8 +7,8 @@ Baseline eager build:
 - Output line: dist/assets/index-C3JN19BJ.js
 
 After lazy loading:
-- JavaScript: 429.13 kB
-- CSS: 15.19 kB
+- JavaScript: 429.25 kB
+- CSS: 15.52 kB
 - AgentPanel separate chunk: 2.42 kB (gzip 1.12 kB)
 - Output line: dist/assets/AgentPanel-BPDTB2_B.js
 

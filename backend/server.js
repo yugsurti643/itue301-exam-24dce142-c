@@ -9,7 +9,7 @@ const app = express();
 
 app.use(requestLogger);
 app.use(express.json());
-app.use(cors({ origin: true, credentials: true }));
+app.use(cors({ origin: true, credentials: true, exposedHeaders: ['X-Cache'] }));
 
 app.use('/api/v1/auth', require('./routes/authRoutes'));
 app.use('/api/v1/hubs', require('./routes/hubRoutes'));
@@ -25,7 +25,11 @@ app.use((error, req, res, next) => {
     return res.status(400).json({ success: false, message: 'Invalid JSON request body.' });
   }
   if (error.name === 'ValidationError') {
-    return res.status(400).json({ success: false, message: error.message });
+    const messages = Object.values(error.errors || {}).map((fieldError) => fieldError.message);
+    return res.status(400).json({
+      success: false,
+      message: messages.length ? messages.join('; ') : error.message
+    });
   }
   if (error.code === 11000) {
     return res.status(409).json({ success: false, message: 'A record with that value already exists.' });
