@@ -1,0 +1,15 @@
+Vite build evidence
+
+Baseline eager build:
+- JavaScript: 429.44 kB
+- CSS: 15.07 kB
+- AgentPanel separate chunk: none
+- Output line: dist/assets/index-C3JN19BJ.js
+
+After lazy loading:
+- JavaScript: 429.13 kB
+- CSS: 15.19 kB
+- AgentPanel separate chunk: 2.42 kB (gzip 1.12 kB)
+- Output line: dist/assets/AgentPanel-BPDTB2_B.js
+
+These values are direct Vite build output in this workspace.
