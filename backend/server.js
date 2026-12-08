@@ -21,6 +21,9 @@ app.use((req, res) => {
 
 app.use((error, req, res, next) => {
   console.error(error.message);
+  if (error instanceof SyntaxError && error.status === 400 && 'body' in error) {
+    return res.status(400).json({ success: false, message: 'Invalid JSON request body.' });
+  }
   if (error.name === 'ValidationError') {
     return res.status(400).json({ success: false, message: error.message });
   }
